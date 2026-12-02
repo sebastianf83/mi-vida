@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F9D58">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Mi Vida</title>
+<style>
+  :root {
+    --bg: #F4F6F8; --card: #FFFFFF; --text: #111827; --muted: #6B7280;
+    --border: #E5E7EB; --accent: #0F9D58; --accent-soft: #E6F4EA;
+    --nav: #FFFFFF; --shadow: 0 2px 10px rgba(0,0,0,.05);
+    --red: #DC2626; --red-soft: #FEE2E2;
+    --amber: #D97706; --amber-soft: #FEF3C7;
+    --blue: #2563EB; --blue-soft: #DBEAFE;
+  }
+  body.dark {
+    --bg: #0F172A; --card: #1E293B; --text: #F8FAFC; --muted: #94A3B8;
+    --border: #334155; --accent: #10B981; --accent-soft: rgba(16,185,129,.16);
+    --nav: #1E293B; --shadow: 0 4px 14px rgba(0,0,0,.35);
+    --red: #F87171; --red-soft: rgba(248,113,113,.16);
+    --amber: #FBBF24; --amber-soft: rgba(251,191,36,.16);
+    --blue: #60A5FA; --blue-soft: rgba(96,165,250,.16);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 96px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px 10px; position: sticky; top: 0; background: var(--bg); z-index: 10;
+    max-width: 540px; margin: 0 auto;
+  }
+  header h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); display: grid; place-items: center;
+    cursor: pointer; box-shadow: var(--shadow);
+  }
+  main { padding: 4px 16px 16px; max-width: 540px; margin: 0 auto; }
+  .tab { display: none; } .tab.active { display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 14px 16px;
+    margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .seg-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 4px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 13px;
+    font-weight: 600; padding: 9px 8px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .seg-btn.active { background: var(--accent); color: #fff; }
+  .seg-cnt {
+    font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+    background: var(--bg); color: var(--text);
+  }
+  .seg-btn.active .seg-cnt { background: rgba(255,255,255,.22); color: #fff; }
+  .seg-btn:not(.active) .seg-cnt.hot { background: var(--red-soft); color: var(--red); }
+  .sub-panel { display: none; } .sub-panel.active { display: block; }
+
+  .alert-card {
+    background: var(--card); border-radius: 16px; padding: 14px 14px 14px 16px;
+    margin-bottom: 10px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    border-left-width: 4px;
+  }
+  .alert-card.red { border-left-color: var(--red); }
+  .alert-card.amber { border-left-color: var(--amber); }
+  .alert-card.blue { border-left-color: var(--blue); }
+  .tag {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .4px;
+    padding: 3px 8px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.blue { background: var(--blue-soft); color: var(--blue); }
+  .tag.green { background: var(--accent-soft); color: var(--accent); }
+  .due-pill {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+    color: var(--red); background: var(--red-soft); padding: 3px 8px; border-radius: 8px; margin-left: 6px;
+  }
+  .alert-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .alert-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+  .alert-actions.single { grid-template-columns: 1fr; }
+  .btn-sm {
+    padding: 8px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    cursor: pointer; text-align: center; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); text-decoration: none; display: block;
+  }
+  .btn-sm.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-sm.soft-green { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .pos { color: var(--accent); font-weight: 600; font-size: 12px; }
+  .amt-in { color: var(--accent); font-weight: 700; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
+    border: none; background: var(--accent); color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .pill.soft { background: var(--accent-soft); color: var(--accent); }
+  .filter-row { display: flex; gap: 6px; margin: 8px 0 6px; flex-wrap: wrap; }
+  .f-pill {
+    font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+  }
+  .f-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .more-btn {
+    width: 100%; margin-top: 8px; padding: 9px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .list-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .legend { font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .legend-row { display: flex; align-items: center; gap: 7px; }
+  .dolar-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; text-align: center; }
+  .dolar-box { background: var(--bg); padding: 10px 6px; border-radius: 12px; }
+  .dolar-box.hi { background: var(--accent-soft); border: 1px solid var(--accent); }
+  .dolar-box small { display: block; font-size: 11px; color: var(--muted); }
+  .dolar-box strong { font-size: 16px; }
+
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 68px;
+    background: var(--nav); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; align-items: center;
+    padding: 0 6px; z-index: 20;
+  }
+  .nav-btn {
+    position: relative; background: none; border: none; color: var(--muted); font-size: 11px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+  }
+  .nav-btn.active { color: var(--accent); font-weight: 700; }
+  .badge {
+    position: absolute; top: -4px; right: calc(50% - 19px);
+    min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px;
+    background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+    display: none; place-items: center;
+  }
+  .mic-fab {
+    width: 56px; height: 56px; border-radius: 50%; border: 4px solid var(--bg);
+    background: var(--accent); color: #fff; display: grid; place-items: center;
+    margin: -26px auto 0; box-shadow: 0 6px 16px rgba(15,157,88,.4); cursor: pointer;
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none;
+    align-items: flex-end; justify-content: center; z-index: 40;
+  }
+  .modal.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 540px; background: var(--card); border-radius: 22px 22px 0 0;
+    padding: 20px 18px 26px; max-height: 88vh; overflow-y: auto;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 15px; margin-bottom: 10px;
+  }
+  .btn-full {
+    width: 100%; padding: 13px; border-radius: 14px; border: none;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .btn-outline {
+    width: 100%; padding: 11px; border-radius: 14px; border: 1px solid var(--accent);
+    background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-bottom: 10px;
+  }
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; z-index: 60; display: none; white-space: nowrap;
+  }
+  .mic-fab.listening { background: var(--red); animation: pulse 1.1s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.55); } 70% { box-shadow: 0 0 0 16px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
+  .lock-screen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .lock-screen.open { display: flex; }
+  .lock-card {
+    width: 100%; max-width: 360px; background: var(--card); border-radius: 22px;
+    padding: 26px 22px; border: 1px solid var(--border); box-shadow: var(--shadow); text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div id="lockScreen" class="lock-screen">
+  <div class="lock-card">
+    <div style="width:58px;height:58px;border-radius:16px;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-size:28px;font-weight:700">&#10003;</div>
+    <h2 style="margin:0 0 6px;font-size:22px">Mi Vida</h2>
+    <div class="sub" style="margin-bottom:16px">Ingresá tu PIN privado (se guarda en este teléfono)</div>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="Tu PIN privado" onkeydown="if(event.key==='Enter')savePinAndLoad()">
+    <div id="lockErr" class="sub" style="color:var(--red);margin-bottom:10px;min-height:16px"></div>
+    <button class="btn-full" onclick="savePinAndLoad()">Entrar</button>
+  </div>
+</div>
+
+
+<header>
+  <div>
+    <h1 id="pageTitle">Mi Vida</h1>
+    <div id="pageSub" class="sub">Cargando...</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn" onclick="toast('Actualizando...');load(true)" aria-label="Actualizar">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+    </button>
+    <button id="camBtn" class="icon-btn" onclick="openCamera()" aria-label="Foto ticket">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+      </svg>
+    </button>
+  </div>
+  <input id="camInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(event)">
+  <input id="audioInput" type="file" accept="audio/*" style="display:none" onchange="onAudioSelected(event)">
+</header>
+
+<main>
+  <!-- 1. GASTOS -->
+  <section id="tab-gastos" class="tab active">
+    <div class="seg-wrap" id="mesPills"></div>
+    <div class="grid2">
+      <div class="card"><div class="kpi-label" id="lblMes">Gastos mes</div><div class="kpi-val" id="kpiARS">—</div></div>
+      <div class="card"><div class="kpi-label">Dólares (USD)</div><div class="kpi-val" id="kpiUSD">—</div></div>
+    </div>
+    <div class="card">
+      <div class="donut-wrap">
+        <svg id="donutSvg" width="110" height="110" viewBox="0 0 42 42"></svg>
+        <div id="donutLegend" class="legend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div class="kpi-label">Movimientos del mes (ordenados por fecha)</div>
+        <div class="sub" id="movCountLbl"></div>
+      </div>
+      <div class="filter-row" id="movFilters">
+        <button class="f-pill active" onclick="setMovFilter('all',this)">Todos</button>
+        <button class="f-pill" onclick="setMovFilter('gasto',this)">Gastos</button>
+        <button class="f-pill" onclick="setMovFilter('ingreso',this)">Ingresos / Reintegros</button>
+      </div>
+      <div id="recentList"></div>
+      <button id="toggleMoreBtn" class="more-btn" style="display:none" onclick="toggleShowAllMov()"></button>
+    </div>
+  </section>
+
+  <!-- 2. PENDIENTES -->
+  <section id="tab-pendientes" class="tab">
+    <div class="seg-wrap">
+      <button id="segBtnAlertas" class="seg-btn active" onclick="switchSubPend('alertas')">
+        <span>Alertas y Mails</span><span id="segAlertCnt" class="seg-cnt">0</span>
+      </button>
+      <button id="segBtnTareas" class="seg-btn" onclick="switchSubPend('tareas')">
+        <span>Mis Tareas</span><span id="segTaskCnt" class="seg-cnt">0</span>
+      </button>
+    </div>
+
+    <div id="sub-alertas" class="sub-panel active">
+      <div id="alertsList"></div>
+    </div>
+
+    <div id="sub-tareas" class="sub-panel">
+      <div id="tasksList"></div>
+      <div class="card">
+        <input id="newTaskTxt" type="text" placeholder="Agregar tarea rápida...">
+        <button class="btn-full" onclick="saveManualTask()">Agregar tarea</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AGENDA -->
+  <section id="tab-agenda" class="tab">
+    <div class="card" id="agendaList"></div>
+  </section>
+
+  <!-- 4. INVERSIONES -->
+  <section id="tab-inversiones" class="tab">
+    <div class="card">
+      <div class="kpi-label">Dólar hoy</div>
+      <div class="dolar-grid" style="margin-top:8px">
+        <div class="dolar-box hi"><small>Blue Punto Medio</small><strong id="dBlueMid">—</strong><small id="dBlueRange"></small></div>
+        <div class="dolar-box"><small>Oficial</small><strong id="dOficial">—</strong></div>
+        <div class="dolar-box"><small>MEP</small><strong id="dMep">—</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <div><div class="kpi-label">Total Cartera IOL</div><div class="kpi-val" id="iolTotal">—</div></div>
+        <div class="pos" id="iolRend"></div>
+      </div>
+      <div class="donut-wrap" style="margin-bottom:12px">
+        <svg id="iolDonutSvg" width="96" height="96" viewBox="0 0 42 42"></svg>
+        <div id="iolDonutLegend" class="legend"></div>
+      </div>
+      <div id="iolList"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:6px">
+        <div class="kpi-label">Qué hacer ahora (Pulso Mercado)</div>
+        <span id="pulsoBadge" class="tag amber" style="margin:0">—</span>
+      </div>
+      <div id="pulsoMsg" style="font-size:13px;line-height:1.45"></div>
+      <div id="pulsoFecha" class="sub" style="margin-top:6px"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="nav-btn active" onclick="switchTab('gastos','Mi Vida',this)">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    <span>Gastos</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('pendientes','Pendientes',this)">
+    <span id="alertBadge" class="badge">0</span>
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Pendientes</span>
+  </button>
+  <button id="micFab" class="mic-fab" onclick="triggerVoice()" aria-label="Dictar audio">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>
+    </svg>
+  </button>
+  <button class="nav-btn" onclick="switchTab('agenda','Agenda',this)">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Agenda</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('inversiones','Inversiones',this)">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    <span>Inversiones</span>
+  </button>
+</nav>
+
+<!-- MODAL AUDIO (1 SOLO PASO CON TECLADO) -->
+<div id="voiceModal" class="modal" onclick="if(event.target===this)closeModal('voiceModal')">
+  <div class="sheet">
+    <div class="row"><h2 style="margin:0;font-size:18px" id="voiceTitle">&#127908; Dictado rápido en 1 paso</h2><button class="pill soft" onclick="closeModal('voiceModal')">Cerrar</button></div>
+    <div style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:12.5px;line-height:1.45">
+      <strong>Cómo dictar sin abrir la grabadora de Samsung:</strong><br>
+      1. Tocá el <strong>micrófono &#127908; de tu teclado</strong> (arriba a la derecha de las letras) y hablá en vivo.<br>
+      2. Tocá <strong>Enter / Ir</strong> en el teclado o el botón verde y se guarda directo.
+    </div>
+    <input id="voiceInput" type="text" enterkeyhint="send" onkeydown="if(event.key==='Enter'){event.preventDefault();runVoiceParse();}" placeholder="Ej: Gasté 15000 en panadería, o aclarame algo sobre un gasto...">
+    <div id="voicePreview" style="margin-bottom:10px;font-size:13px;color:var(--muted)"></div>
+    <button class="btn-full" onclick="runVoiceParse()">Guardar ahora ✓</button>
+  </div>
+</div>
+
+<!-- MODAL TICKET -->
+<div id="ticketModal" class="modal" onclick="if(event.target===this)closeModal('ticketModal')">
+  <div class="sheet">
+    <div class="row"><h2 style="margin:0;font-size:18px">Foto Ticket IA</h2><button class="pill soft" onclick="closeModal('ticketModal')">Cerrar</button></div>
+    <div id="ticketStatus" class="sub" style="margin:8px 0">Analizando ticket...</div>
+    <input id="tComercio" type="text" placeholder="Comercio">
+    <div class="grid2">
+      <input id="tImporte" type="number" step="0.01" placeholder="Importe">
+      <select id="tMoneda"><option value="ARS">ARS</option><option value="USD">USD</option></select>
+    </div>
+    <div class="grid2">
+      <input id="tCategoria" type="text" placeholder="Categoría" value="Comidas y compras">
+      <select id="tMedio"><option value="Efectivo">Efectivo</option><option value="Tarjeta">Tarjeta</option></select>
+    </div>
+    <label class="row" style="margin:6px 0 14px;font-size:13px">
+      <span>Guardar foto en Drive (opcional)</span>
+      <input id="tSaveDrive" type="checkbox">
+    </label>
+    <button class="btn-full" onclick="saveTicket()">Confirmar carga ✓</button>
+  </div>
+</div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxISJfnmVrlOx_LItK4LHeBY05XOQS3_fEkc8nn10f6QWpbiCZvYFmn2gYcRboR-CE/exec';
+  let STATE = null, LAST_PHOTO = null, MOV_FILTER = 'all', SHOW_ALL_MOV = false, SUB_INIT = false, CURRENT_MES = '', REC = null, LISTENING = false;
+  const COLORS = { '3':'#8E24AA','6':'#F4511E','7':'#039BE5','8':'#616161','9':'#3F51B5','10':'#0B8043','11':'#D50000' };
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
+  function applyAutoTheme() {
+    const h = new Date().getHours();
+    document.body.classList.toggle('dark', h < 7 || h >= 20);
+  }
+  applyAutoTheme();
+  setInterval(applyAutoTheme, 60000);
+
+  function getPin() { return localStorage.getItem('mivida_pin') || ''; }
+  function showLock(msg) {
+    document.getElementById('lockErr').textContent = msg || '';
+    document.getElementById('lockScreen').classList.add('open');
+    setTimeout(() => document.getElementById('pinInput').focus(), 100);
+  }
+  function savePinAndLoad() {
+    const p = document.getElementById('pinInput').value.trim();
+    if (!p) return;
+    localStorage.setItem('mivida_pin', p);
+    document.getElementById('lockErr').textContent = 'Verificando...';
+    load(true);
+  }
+
+  async function apiCall(action, payload) {
+    const pin = getPin();
+    if (!pin) { showLock(''); throw new Error('Ingresá tu PIN'); }
+    const body = Object.assign({ action, pin }, payload || {});
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    const json = await res.json();
+    if (json && json.authError) {
+      localStorage.removeItem('mivida_pin');
+      showLock(json.error || 'PIN incorrecto');
+      throw new Error(json.error || 'PIN incorrecto');
+    }
+    return json;
+  }
+
+  const fmt = (n, curr, compact) => {
+    const num = Number(n || 0);
+    const hasCents = Math.abs(num % 1) > 0.001;
+    const dec = curr === 'USD' ? 2 : (compact ? 0 : (hasCents ? 2 : 0));
+    return (curr === 'USD' ? 'US$ ' : '$') + num.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  };
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let toastT = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 2800);
+  }
+
+  function copyWhatsApp(idx) {
+    const al = STATE && STATE.alertas ? STATE.alertas[idx] : null;
+    if (!al || !al.waMsg) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(al.waMsg).then(() => toast('Mensaje copiado para WhatsApp ✓')).catch(() => fallbackCopy(al.waMsg));
+    } else {
+      fallbackCopy(al.waMsg);
+    }
+  }
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Mensaje copiado para WhatsApp ✓'); } catch (_) { toast('No se pudo copiar automáticamente'); }
+    document.body.removeChild(ta);
+  }
+
+  async function load(force, mesOverride) {
+    if (typeof mesOverride === 'string') CURRENT_MES = mesOverride;
+    if (!getPin()) { showLock(''); return; }
+    try {
+      const cached = !force ? localStorage.getItem('mivida_cache_' + (CURRENT_MES || 'AUTO')) : null;
+      if (cached && !STATE) { try { render(JSON.parse(cached)); } catch (_) {} }
+      const res = await apiCall('getAppData', { force: Boolean(force), mes: CURRENT_MES });
+      if (!res.ok) { toast('Error: ' + (res.error || 'Sin respuesta')); return; }
+      document.getElementById('lockScreen').classList.remove('open');
+      try { localStorage.setItem('mivida_cache_' + (CURRENT_MES || 'AUTO'), JSON.stringify(res.data)); } catch (_) {}
+      render(res.data);
+    } catch (e) {
+      if (!/PIN/i.test(e.message)) toast('Error de conexión: ' + e.message);
+    }
+  }
+  function changeMes(m) {
+    if (!m || m === CURRENT_MES) return;
+    toast('Cargando...');
+    load(true, m);
+  }
+
+  function render(d) {
+    STATE = d;
+    if (d.gastos && d.gastos.mes) CURRENT_MES = d.gastos.mes;
+    const MES_NOM = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const fmtMesLbl = ym => {
+      const p = String(ym || '').split('-');
+      const idx = Number(p[1]) - 1;
+      return (idx >= 0 && idx < 12) ? `${MES_NOM[idx]} ${p[0]}` : ym;
+    };
+    const nowD = new Date();
+    const curYm = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}`;
+    const prevD = new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1);
+    const prevYm = `${prevD.getFullYear()}-${String(prevD.getMonth() + 1).padStart(2, '0')}`;
+    document.getElementById('mesPills').innerHTML = [curYm, prevYm].map(m =>
+      `<button class="seg-btn ${m === CURRENT_MES ? 'active' : ''}" onclick="changeMes('${esc(m)}')">${esc(fmtMesLbl(m))}</button>`
+    ).join('');
+    document.getElementById('pageSub').textContent = 'Actualizado ' + d.updatedAt;
+    document.getElementById('lblMes').textContent = 'Gastos ' + fmtMesLbl(d.gastos.mes);
+    document.getElementById('kpiARS').textContent = fmt(d.gastos.totalARS, 'ARS', true);
+    document.getElementById('kpiUSD').textContent = fmt(d.gastos.totalUSD, 'USD');
+    renderDonut('donutSvg', 'donutLegend', [
+      ['Tarjetas', d.gastos.byType.Tarjetas, '#0F9D58'],
+      ['Impuestos', d.gastos.byType.Impuestos, '#34D399'],
+      ['Transferencias', d.gastos.byType.Transferencias, '#94A3B8'],
+      ['Otros', d.gastos.byType.Otros, '#CBD5E1']
+    ]);
+    renderMovements();
+
+    const alertas = d.alertas || [];
+    const badge = document.getElementById('alertBadge');
+    badge.textContent = alertas.length;
+    badge.style.display = alertas.length ? 'grid' : 'none';
+    const segACnt = document.getElementById('segAlertCnt');
+    segACnt.textContent = alertas.length;
+    segACnt.classList.toggle('hot', alertas.length > 0);
+    document.getElementById('segTaskCnt').textContent = (d.pendientes || []).length;
+
+    if (!SUB_INIT) {
+      SUB_INIT = true;
+      switchSubPend(alertas.length > 0 ? 'alertas' : 'tareas');
+    }
+
+    document.getElementById('alertsList').innerHTML = alertas.length ? alertas.map((a, idx) => {
+      let leftBtn = '';
+      if (a.waMsg) leftBtn = `<button class="btn-sm soft-green" onclick="copyWhatsApp(${idx})">Copiar WhatsApp</button>`;
+      else if (a.mailUrl) leftBtn = `<a class="btn-sm" href="${esc(a.mailUrl)}" target="_blank" rel="noopener">Abrir en Gmail</a>`;
+      const doneLbl = a.color === 'amber' ? 'Visto ✓' : 'Resuelto ✓';
+      const doneCls = a.color === 'amber' ? '' : 'primary';
+      return `<div class="alert-card ${a.color}">
+        <div><span class="tag ${a.color}">${esc(a.tag)}</span>${a.vto ? `<span class="due-pill">&#128197; ${esc(a.vto)}</span>` : ''}</div>
+        <div class="alert-title">${esc(a.titulo)}</div>
+        <div class="sub" style="margin-top:3px">${esc(a.sub)}</div>
+        <div class="alert-actions ${leftBtn ? '' : 'single'}">
+          ${leftBtn}
+          <button class="btn-sm ${doneCls}" onclick="markAlertDone('${esc(a.id)}','${esc(a.source)}')">${doneLbl}</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="card sub">¡Todo al día! Sin alertas ni mails urgentes.</div>';
+
+    document.getElementById('tasksList').innerHTML = (d.pendientes || []).map(t =>
+      `<div class="card row"><div><strong>${esc(t.titulo)}</strong><div class="sub">${esc(t.categoria)}${t.fechaLimite ? ' · ' + esc(t.fechaLimite) : ''}</div></div><button class="pill" onclick="markDone('${esc(t.id)}')">Cumplido ✓</button></div>`
+    ).join('') || '<div class="card sub">¡Todo cumplido! Sin tareas pendientes.</div>';
+
+    document.getElementById('agendaList').innerHTML = (d.agenda || []).map(a =>
+      `<div class="list-item row" style="justify-content:flex-start"><span class="dot" style="background:${COLORS[a.color] || '#0F9D58'}"></span><div><strong>${esc(a.fecha)}</strong> · ${esc(a.titulo)}${a.hora ? `<div class="sub">${esc(a.hora)} hs</div>` : ''}</div></div>`
+    ).join('') || '<div class="sub">Sin eventos próximos.</div>';
+
+    const inv = d.inversiones, dl = inv.dolares || {}, p = inv.pulso || {};
+    document.getElementById('dBlueMid').textContent = dl.blueMedio ? fmt(dl.blueMedio, 'ARS', true) : '—';
+    document.getElementById('dBlueRange').textContent = (dl.blueCompra && dl.blueVenta) ? `${dl.blueCompra} / ${dl.blueVenta}` : '';
+    document.getElementById('dOficial').textContent = dl.oficial ? fmt(dl.oficial, 'ARS', true) : '—';
+    document.getElementById('dMep').textContent = dl.mep ? fmt(dl.mep, 'ARS', true) : '—';
+    document.getElementById('iolTotal').textContent = fmt(inv.totalARS, 'ARS', true);
+    document.getElementById('iolRend').textContent = inv.totalRend ? `+${fmt(inv.totalRend, 'ARS', true)}` : '';
+    renderDonut('iolDonutSvg', 'iolDonutLegend', [
+      ['CEDEARs', inv.totalCedears, '#0F9D58'],
+      ['Dinero', inv.totalDinero, '#6366F1']
+    ]);
+    document.getElementById('iolList').innerHTML = (inv.activos || []).map(a =>
+      `<div class="list-item row"><div><strong>${esc(a.simbolo)}</strong> (${a.cantidad})<div class="sub">${esc(a.descripcion)}</div></div><strong>${fmt(a.valorizado, 'ARS', true)}</strong></div>`
+    ).join('');
+
+    const pb = document.getElementById('pulsoBadge');
+    pb.textContent = p.estado || 'MANTENER / ESPERAR';
+    pb.className = 'tag ' + (p.color || 'amber');
+    document.getElementById('pulsoMsg').textContent = p.mensaje || 'Sin novedades relevantes hoy.';
+    document.getElementById('pulsoFecha').textContent = p.fecha ? 'Último chequeo: ' + p.fecha : '';
+  }
+
+  function renderMovements() {
+    if (!STATE) return;
+    const all = STATE.gastos.movimientos || [];
+    const filtered = all.filter(r => MOV_FILTER === 'all' ? true : (MOV_FILTER === 'ingreso' ? r.esIngreso : !r.esIngreso));
+    const limit = SHOW_ALL_MOV ? filtered.length : 10;
+    const visible = filtered.slice(0, limit);
+    document.getElementById('movCountLbl').textContent = `${filtered.length} mov.`;
+    document.getElementById('recentList').innerHTML = visible.map(r =>
+      `<div class="list-item row"><div><strong>${esc(r.proveedor)}</strong><div class="sub">${esc(r.fecha)} · ${esc(r.categoria)}</div></div><strong class="${r.esIngreso ? 'amt-in' : ''}">${r.esIngreso ? '+' : ''}${fmt(r.importe, r.moneda)}</strong></div>`
+    ).join('') || '<div class="sub" style="padding:8px 0">Sin movimientos en este filtro.</div>';
+
+    const btn = document.getElementById('toggleMoreBtn');
+    if (filtered.length > 10) {
+      btn.style.display = 'block';
+      btn.textContent = SHOW_ALL_MOV ? 'Mostrar menos' : `Ver todos los movimientos del mes (${filtered.length})`;
+    } else {
+      btn.style.display = 'none';
+    }
+  }
+
+  function setMovFilter(f, btn) {
+    MOV_FILTER = f; SHOW_ALL_MOV = false;
+    document.querySelectorAll('#movFilters .f-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMovements();
+  }
+  function toggleShowAllMov() { SHOW_ALL_MOV = !SHOW_ALL_MOV; renderMovements(); }
+
+  function switchSubPend(sub) {
+    document.getElementById('segBtnAlertas').classList.toggle('active', sub === 'alertas');
+    document.getElementById('segBtnTareas').classList.toggle('active', sub === 'tareas');
+    document.getElementById('sub-alertas').classList.toggle('active', sub === 'alertas');
+    document.getElementById('sub-tareas').classList.toggle('active', sub === 'tareas');
+  }
+
+  function renderDonut(svgId, legendId, rawEntries) {
+    const entries = rawEntries.filter(e => e[1] > 0);
+    const total = entries.reduce((s, e) => s + e[1], 0) || 1;
+    let offset = 25, circles = '';
+    entries.forEach(e => {
+      const pct = (e[1] / total) * 100;
+      circles += `<circle cx="21" cy="21" r="15.9" fill="transparent" stroke="${e[2]}" stroke-width="5" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${offset}"/>`;
+      offset -= pct;
+    });
+    document.getElementById(svgId).innerHTML = circles;
+    document.getElementById(legendId).innerHTML = entries.map(e =>
+      `<div class="legend-row"><span class="dot" style="background:${e[2]}"></span><span>${e[0]}: <strong>${fmt(e[1], 'ARS', true)}</strong> (${Math.round(e[1]*100/total)}%)</span></div>`
+    ).join('');
+  }
+
+  function switchTab(id, title, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    document.getElementById('pageTitle').textContent = title;
+    document.getElementById('camBtn').style.display = id === 'gastos' ? 'grid' : 'none';
+  }
+
+  async function markAlertDone(id, source) {
+    toast('Cerrando alerta...');
+    try { await apiCall('resolveAlert', { id, source }); toast('Resuelto ✓'); load(true); }
+    catch (e) { toast('Error: ' + e.message); }
+  }
+
+  async function markDone(id) {
+    toast('Marcando cumplido...');
+    try { await apiCall('completeTask', { id }); toast('¡Cumplido ✓!'); load(true); }
+    catch (e) { toast('Error: ' + e.message); }
+  }
+
+  async function saveManualTask() {
+    const inp = document.getElementById('newTaskTxt');
+    if (!inp.value.trim()) return;
+    toast('Guardando...');
+    try { await apiCall('addTaskManual', { titulo: inp.value.trim(), categoria: 'Personal', fechaLimite: '' }); inp.value = ''; toast('Tarea guardada ✓'); load(true); }
+    catch (e) { toast('Error: ' + e.message); }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function openVoiceModal() {
+    const inp = document.getElementById('voiceInput');
+    inp.value = '';
+    document.getElementById('voicePreview').textContent = '';
+    document.getElementById('voiceModal').classList.add('open');
+    setTimeout(() => inp.focus(), 120);
+  }
+
+  // 1-TAP NATIVE VOICE RECOGNITION (works natively in PWA outside Google iframe!)
+  function triggerVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { openVoiceModal(); return; }
+    if (LISTENING && REC) { REC.stop(); return; }
+    try {
+      REC = new SR();
+      REC.lang = 'es-AR';
+      REC.interimResults = false;
+      REC.maxAlternatives = 1;
+      const btn = document.getElementById('micFab');
+      REC.onstart = () => { LISTENING = true; btn.classList.add('listening'); toast('Escuchando... hablá ahora'); };
+      REC.onend = () => { LISTENING = false; btn.classList.remove('listening'); };
+      REC.onerror = () => { LISTENING = false; btn.classList.remove('listening'); openVoiceModal(); };
+      REC.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        toast('Entendí: ' + txt);
+        document.getElementById('voiceInput').value = txt;
+        runVoiceParse();
+      };
+      REC.start();
+    } catch (_) { openVoiceModal(); }
+  }
+
+  async function runVoiceParse() {
+    const txt = document.getElementById('voiceInput').value.trim();
+    if (!txt) return;
+    document.getElementById('voicePreview').textContent = 'Interpretando con IA...';
+    toast('Procesando con IA...');
+    try {
+      const res = await apiCall('parseNaturalInput', { text: txt });
+      if (!res.ok) { document.getElementById('voicePreview').textContent = res.error; return toast(res.error); }
+      const g = res.parsed.gastos || [], t = res.parsed.tareas || [], n = res.parsed.notas || [];
+      await apiCall('saveBatchActions', { gastos: g, tareas: t, notas: n });
+      closeModal('voiceModal');
+      const parts = [];
+      if (g.length) parts.push(`${g.length} gasto`);
+      if (t.length) parts.push(`${t.length} tarea`);
+      if (n.length) parts.push(`${n.length} aclaración`);
+      toast(`Guardado (${parts.join(', ') || 'listo'}) ✓`);
+      load(true);
+    } catch (err) {
+      document.getElementById('voicePreview').textContent = 'Error: ' + err.message;
+      toast('Error: ' + err.message);
+    }
+  }
+
+  function openCamera() { document.getElementById('camInput').click(); }
+
+  function onPhotoSelected(ev) {
+    const file = ev.target.files[0]; if (!file) return;
+    document.getElementById('ticketModal').classList.add('open');
+    document.getElementById('ticketStatus').textContent = 'Comprimiendo y leyendo ticket con IA...';
+    document.getElementById('tComercio').value = '';
+    document.getElementById('tImporte').value = '';
+    document.getElementById('tSaveDrive').checked = false;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = async () => {
+        const c = document.createElement('canvas'), max = 1024, scale = Math.min(1, max / Math.max(img.width, img.height));
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const b64 = c.toDataURL('image/jpeg', 0.78).split(',')[1];
+        LAST_PHOTO = { b64, mime: 'image/jpeg', fecha: '' };
+        try {
+          const res = await apiCall('analyzeReceipt', { base64Data: b64, mimeType: 'image/jpeg' });
+          if (!res.ok) { document.getElementById('ticketStatus').textContent = res.error; return; }
+          const p = res.parsed;
+          LAST_PHOTO.fecha = p.fecha || '';
+          document.getElementById('ticketStatus').textContent = 'Revisá y confirmá (la foto se descarta al guardar):';
+          document.getElementById('tComercio').value = p.comercio || '';
+          document.getElementById('tImporte').value = p.importe || '';
+          document.getElementById('tMoneda').value = p.moneda || 'ARS';
+          document.getElementById('tCategoria').value = p.categoria || 'Comidas y compras';
+          document.getElementById('tMedio').value = p.medio || 'Efectivo';
+        } catch (err) {
+          document.getElementById('ticketStatus').textContent = 'Error al leer ticket: ' + err.message;
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = '';
+  }
+
+  async function saveTicket() {
+    const saveToDrive = document.getElementById('tSaveDrive').checked;
+    toast('Guardando ticket...');
+    try {
+      await apiCall('confirmExpense', {
+        item: {
+          fecha: LAST_PHOTO && LAST_PHOTO.fecha ? LAST_PHOTO.fecha : '',
+          comercio: document.getElementById('tComercio').value,
+          importe: document.getElementById('tImporte').value,
+          moneda: document.getElementById('tMoneda').value,
+          categoria: document.getElementById('tCategoria').value,
+          medio: document.getElementById('tMedio').value,
+          saveToDrive,
+          imageBase64: saveToDrive && LAST_PHOTO ? LAST_PHOTO.b64 : null,
+          mimeType: LAST_PHOTO ? LAST_PHOTO.mime : 'image/jpeg'
+        }
+      });
+      LAST_PHOTO = null; closeModal('ticketModal'); toast('Ticket cargado ✓'); load(true);
+    } catch (e) { toast('Error al guardar: ' + e.message); }
+  }
+
+  load(false);
+</script>
+</body>
+</html>
