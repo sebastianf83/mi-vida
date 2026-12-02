@@ -584,6 +584,7 @@
   }
   .tl-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-top: 10px;
   }
@@ -601,6 +602,14 @@
   .tl-btn:active {
     background: var(--card-hi);
     color: var(--text);
+  }
+  .tl-btn.danger {
+    background: rgba(224, 108, 117, 0.13);
+    border-color: rgba(224, 108, 117, 0.32);
+    color: #F5A3AA;
+  }
+  .tl-btn.danger:active {
+    background: rgba(224, 108, 117, 0.24);
   }
 
   /* INVERSIONES: 3 DOLARES + PORTFOLIO + PULSO BAR */
@@ -1365,6 +1374,8 @@
           <div class="tl-actions">
             <button type="button" class="tl-btn" onclick="postponeAgenda(${idx},1)">+1 día</button>
             <button type="button" class="tl-btn" onclick="postponeAgenda(${idx},7)">+1 sem</button>
+            <button type="button" class="tl-btn" onclick="deleteAgenda(${idx},false)">Borrar</button>
+            ${a.isRecurring === true ? `<button type="button" class="tl-btn danger" onclick="deleteAgenda(${idx},true)">Siempre</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -1505,6 +1516,21 @@
     }
   }
 
+  async function deleteAgenda(idx, deleteSeries) {
+    const a = STATE && STATE.agenda ? STATE.agenda[idx] : null;
+    if (!a) return;
+    if (deleteSeries && !confirm('¿Borrar todas las repeticiones para siempre?')) return;
+    toast(deleteSeries ? 'Borrando serie...' : 'Borrando evento...');
+    try {
+      const res = await apiCall('deleteEvent', { id: a.id, calId: a.calId, deleteSeries: Boolean(deleteSeries) });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo borrar')); return; }
+      toast((res && res.message) || 'Evento borrado ✓');
+      load(true);
+    } catch (e) {
+      toast('Error: ' + e.message);
+    }
+  }
+
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   function openVoiceModal(initialText) {
@@ -1534,18 +1560,20 @@
       REC.onerror = () => { LISTENING = false; btn.classList.remove('listening'); openVoiceModal(); };
       REC.onresult = (e) => {
         const txt = e.results[0][0].transcript;
-        openVoiceModal(txt);
+        document.getElementById('voiceInput').value = txt;
+        toast('Entendí: ' + txt);
+        runVoiceParse(true);
       };
       REC.start();
     } catch (_) { openVoiceModal(); }
   }
 
-  async function runVoiceParse() {
+  async function runVoiceParse(fromVoice) {
     const txt = document.getElementById('voiceInput').value.trim();
     if (!txt) return;
     const preview = document.getElementById('voicePreview');
     preview.textContent = 'Procesando con IA...';
-    toast('Procesando con IA...');
+    if (!fromVoice) toast('Procesando con IA...');
     try {
       const res = await apiCall('voiceAssistant', { text: txt });
       if (!res.ok) {
@@ -1554,6 +1582,7 @@
       }
       if (res.intent === 'consulta') {
         preview.textContent = res.respuesta || 'Sin respuesta.';
+        document.getElementById('voiceModal').classList.add('open');
         return;
       }
       toast(res.respuesta || 'Listo ✓');
