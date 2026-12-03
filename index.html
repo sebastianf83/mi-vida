@@ -907,11 +907,303 @@
     font-size: 26px;
     font-weight: 700;
   }
+
+  /* v7.0 ADDITIONS */
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .icon-btn-subtle {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .icon-btn-subtle:active {
+    color: var(--text);
+    background: var(--card-hi);
+  }
+
+  /* INSTANT SEARCH IN GASTOS */
+  .search-wrap {
+    position: relative;
+    margin: 10px 0 4px;
+  }
+  .search-ico {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  input.search-inp {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+  input.search-inp::placeholder { color: var(--muted); }
+  input.search-inp:focus { border-color: rgba(138, 180, 248, 0.45); }
+
+  /* INTERACTIVE ROWS */
+  .tap-row {
+    cursor: pointer;
+    transition: background 0.12s;
+    border-radius: 10px;
+  }
+  .tap-row:active { background: rgba(255, 255, 255, 0.03); }
+  .alert-card.tap-mail { cursor: pointer; }
+  .tl-card.tap-card { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .tl-card.tap-card:active { background: var(--card-hi); border-color: var(--border-hi); }
+
+  /* UNDO SNACKBAR (5s TASK COMPLETE) */
+  .undo-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 78px;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 488px;
+    background: #202938;
+    border: 1px solid var(--border-hi);
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    z-index: 65;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .undo-bar.open { display: flex; animation: fadeIn 0.16s ease; }
+  .undo-btn {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .undo-btn:active { background: rgba(138, 180, 248, 0.25); }
+
+  /* REUSABLE DETAIL BOTTOM SHEET */
+  .detail-sheet {
+    padding-top: 12px;
+    animation: sheetUp 0.18s ease-out;
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(24px); opacity: 0.5; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 auto 14px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .sheet-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-soft);
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sheet-close:active { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+
+  .field-lbl {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 2px 0 5px 2px;
+  }
+  input[type="date"], input[type="time"], textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: inherit;
+    margin-bottom: 10px;
+    outline: none;
+    color-scheme: dark;
+  }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+  input[type="date"]:focus, input[type="time"]:focus, textarea:focus { border-color: var(--accent); }
+
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .meta-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  .drive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    justify-content: center;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(138, 180, 248, 0.25);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .info-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .mail-body-box {
+    max-height: 44vh;
+    overflow-y: auto;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .sheet-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .btn-danger-full {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 13px;
+    border: 1px solid rgba(224, 108, 117, 0.32);
+    background: rgba(224, 108, 117, 0.12);
+    color: #F5A3AA;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger-full:active { background: rgba(224, 108, 117, 0.22); }
+  .btn-sec-full {
+    width: 100%;
+    padding: 12px;
+    border-radius: 13px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sec-full:active { background: var(--card-hi); }
+
+  .quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .quick-actions .tl-btn {
+    flex: 1;
+    min-width: 82px;
+    padding: 9px 10px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-k {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .stat-v {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 3px;
+  }
+  .neg { color: var(--red); }
 </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
+<div id="undoBar" class="undo-bar">
+  <span id="undoMsg">Tarea completada</span>
+  <button id="undoBtn" type="button" class="undo-btn">Deshacer</button>
+</div>
 <div id="lockScreen" class="lock-screen">
   <div class="lock-card">
     <div class="lock-logo">&#10003;</div>
@@ -933,11 +1225,19 @@
       </svg>
     </button>
   </div>
-  <button id="camBtn" class="icon-btn" onclick="openCamera()" aria-label="Foto ticket">
-    <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
-    </svg>
-  </button>
+  <div class="head-actions">
+    <button id="kbdBtn" class="icon-btn icon-btn-subtle" onclick="openVoiceModal('')" aria-label="Escribir al asistente" title="Modo texto silencioso">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/>
+      </svg>
+    </button>
+    <button id="camBtn" class="icon-btn" onclick="openCamera()" aria-label="Foto ticket">
+      <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+      </svg>
+    </button>
+  </div>
   <input id="camInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(event)">
   <input id="audioInput" type="file" accept="audio/*" style="display:none" onchange="onAudioSelected(event)">
 </header>
@@ -966,6 +1266,12 @@
       <div class="row">
         <div class="kpi-label" style="color:var(--text-soft);font-weight:600">Movimientos del mes</div>
         <div class="sub" id="movCountLbl"></div>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="movSearch" class="search-inp" type="search" placeholder="Buscar comercio o categoría..." oninput="onMovSearch(this.value)">
       </div>
       <div class="filter-row" id="movFilters">
         <button class="f-pill active" onclick="setMovFilter('all',this)">Todos</button>
@@ -1118,9 +1424,26 @@
   </div>
 </div>
 
+<!-- BOTTOM SHEET REUTILIZABLE v7.0 -->
+<div id="detailModal" class="modal" onclick="if(event.target===this)closeDetailSheet(true)">
+  <div class="sheet detail-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div style="min-width:0;flex:1">
+        <h2 id="detailTitle" class="sheet-title">Detalle</h2>
+        <div id="detailSub" class="sub"></div>
+      </div>
+      <button type="button" class="sheet-close" onclick="closeDetailSheet()" aria-label="Cerrar">&#10005;</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbxISJfnmVrlOx_LItK4LHeBY05XOQS3_fEkc8nn10f6QWpbiCZvYFmn2gYcRboR-CE/exec';
-  let STATE = null, LAST_PHOTO = null, MOV_FILTER = 'all', SHOW_ALL_MOV = false, SUB_INIT = false, CURRENT_MES = '', REC = null, LISTENING = false;
+  let STATE = null, LAST_PHOTO = null, MOV_FILTER = 'all', MOV_QUERY = '', SHOW_ALL_MOV = false, SUB_INIT = false, CURRENT_MES = '', REC = null, LISTENING = false;
+  let DETAIL_OPENED_AT = 0;
+  const PENDING_TASKS = {};
   const COLORS = { '3':'#C5A3E6','6':'#F0B984','7':'#8AB4F8','8':'#8490A3','9':'#818CF8','10':'#72D39F','11':'#E06C75' };
 
   if ('serviceWorker' in navigator) {
@@ -1166,11 +1489,89 @@
     return (curr === 'USD' ? 'US$ ' : '$') + num.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   };
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const normText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   let toastT = null;
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.style.display = 'block';
     clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 2800);
+  }
+
+  // v7.0 STRICT ANTI-SCROLL SAFE TAP HELPER (>10px movement cancels tap)
+  function onSafeTap(el, callback) {
+    if (!el || typeof callback !== 'function') return;
+    let startX = 0, startY = 0, moved = false, lastTouchAt = 0;
+
+    el.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) { moved = true; return; }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      moved = false;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+      if (moved || !e.touches || !e.touches.length) return;
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      const dy = Math.abs(e.touches[0].clientY - startY);
+      if (dx > 10 || dy > 10) moved = true;
+    }, { passive: true });
+
+    el.addEventListener('touchcancel', () => { moved = true; }, { passive: true });
+
+    el.addEventListener('touchend', (e) => {
+      lastTouchAt = Date.now();
+      if (moved) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t) {
+        const dx = Math.abs(t.clientX - startX);
+        const dy = Math.abs(t.clientY - startY);
+        if (dx > 10 || dy > 10) { moved = true; return; }
+      }
+      callback(e);
+    });
+
+    el.addEventListener('click', (e) => {
+      if (Date.now() - lastTouchAt < 500) return;
+      callback(e);
+    });
+  }
+
+  function copyText(txt, okMsg) {
+    const str = String(txt || '');
+    if (!str) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str)
+        .then(() => { if (okMsg) toast(okMsg); })
+        .catch(() => fallbackCopy(str, okMsg));
+    } else {
+      fallbackCopy(str, okMsg);
+    }
+  }
+  function fallbackCopy(txt, okMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); if (okMsg) toast(okMsg); }
+    catch (_) { toast('No se pudo copiar automáticamente'); }
+    document.body.removeChild(ta);
+  }
+
+  function openDetailSheet(title, sub, bodyHtml, onMount) {
+    DETAIL_OPENED_AT = Date.now();
+    document.getElementById('detailTitle').textContent = title || 'Detalle';
+    const subEl = document.getElementById('detailSub');
+    subEl.textContent = sub || '';
+    subEl.style.display = sub ? 'block' : 'none';
+    document.getElementById('detailBody').innerHTML = bodyHtml || '';
+    document.getElementById('detailModal').classList.add('open');
+    if (typeof onMount === 'function') onMount();
+  }
+  function closeDetailSheet(fromBackdrop) {
+    if (fromBackdrop && Date.now() - DETAIL_OPENED_AT < 380) return;
+    document.getElementById('detailModal').classList.remove('open');
   }
 
   function getCatVisual(cat, prov, esIngreso) {
@@ -1243,19 +1644,15 @@
     return { top: '', bottom: raw.slice(0, 6), compact: raw.length > 3 };
   }
 
+  function extractTimeInput(str) {
+    const m = String(str || '').match(/(\d{1,2}):(\d{2})/);
+    return m ? `${m[1].padStart(2, '0')}:${m[2]}` : '';
+  }
+
   function copyWhatsApp(idx) {
     const al = STATE && STATE.alertas ? STATE.alertas[idx] : null;
     if (!al || !al.waMsg) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(al.waMsg).then(() => toast('Mensaje copiado para WhatsApp ✓')).catch(() => fallbackCopy(al.waMsg));
-    } else {
-      fallbackCopy(al.waMsg);
-    }
-  }
-  function fallbackCopy(txt) {
-    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('Mensaje copiado para WhatsApp ✓'); } catch (_) { toast('No se pudo copiar automáticamente'); }
-    document.body.removeChild(ta);
+    copyText(al.waMsg, 'Mensaje copiado para WhatsApp ✓');
   }
 
   async function load(force, mesOverride) {
@@ -1277,6 +1674,12 @@
     if (!m || m === CURRENT_MES) return;
     if (!localStorage.getItem('mivida_cache_' + m)) toast('Cargando...');
     load(false, m);
+  }
+
+  function isGmailAlert(a) {
+    if (!a) return false;
+    const src = String(a.source || a.tipo || a.type || '').toLowerCase();
+    return src === 'gmail' || Boolean(a.cuerpo);
   }
 
   function render(d) {
@@ -1325,38 +1728,85 @@
     const mailSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
     const okSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
 
-    document.getElementById('alertsList').innerHTML = alertas.length ? alertas.map((a, idx) => {
+    const alertsContainer = document.getElementById('alertsList');
+    alertsContainer.innerHTML = alertas.length ? alertas.map((a, idx) => {
+      const gm = isGmailAlert(a);
       let leftBtn = '';
-      if (a.waMsg) leftBtn = `<button class="btn-sm soft-green" onclick="copyWhatsApp(${idx})">${waSvg}<span>WhatsApp</span></button>`;
+      if (a.waMsg) leftBtn = `<button type="button" class="btn-sm soft-green" data-act="wa" data-idx="${idx}">${waSvg}<span>WhatsApp</span></button>`;
+      else if (gm) leftBtn = `<button type="button" class="btn-sm" data-act="read" data-idx="${idx}">${mailSvg}<span>Leer mail</span></button>`;
       else if (a.mailUrl) leftBtn = `<a class="btn-sm" href="${esc(a.mailUrl)}" target="_blank" rel="noopener">${mailSvg}<span>Gmail</span></a>`;
       const doneLbl = a.color === 'amber' ? 'Visto' : 'Resuelto';
       const doneCls = a.color === 'amber' ? '' : 'primary';
-      return `<div class="alert-card ${a.color}">
+      return `<div class="alert-card ${a.color} ${gm ? 'tap-mail' : ''}" data-alert-idx="${idx}">
         <div class="alert-meta"><span class="tag ${a.color}">${esc(a.tag)}</span>${a.vto ? `<span class="due-pill">${esc(a.vto)}</span>` : ''}</div>
         <div class="alert-title">${esc(a.titulo)}</div>
         ${a.sub ? `<div class="alert-sub">${esc(a.sub)}</div>` : ''}
         <div class="alert-actions">
           ${leftBtn}
-          <button class="btn-sm ${doneCls}" onclick="markAlertDone('${esc(a.id)}','${esc(a.source)}')">${okSvg}<span>${doneLbl}</span></button>
+          <button type="button" class="btn-sm ${doneCls}" data-act="done" data-idx="${idx}">${okSvg}<span>${doneLbl}</span></button>
         </div>
       </div>`;
     }).join('') : '<div class="card sub">¡Todo al día! Sin alertas ni mails urgentes.</div>';
 
+    alertsContainer.querySelectorAll('.alert-card').forEach(cardEl => {
+      const idx = Number(cardEl.dataset.alertIdx);
+      const a = alertas[idx];
+      if (isGmailAlert(a)) {
+        onSafeTap(cardEl, (e) => {
+          if (e.target && e.target.closest('button, a')) return;
+          openMailAlertSheet(a);
+        });
+      }
+      cardEl.querySelectorAll('button[data-act]').forEach(btn => {
+        onSafeTap(btn, (e) => {
+          e.stopPropagation();
+          const act = btn.dataset.act;
+          if (act === 'wa') copyWhatsApp(idx);
+          else if (act === 'read') openMailAlertSheet(a);
+          else if (act === 'done') markAlertDone(a.id, a.source);
+        });
+      });
+    });
+
     const tasks = d.pendientes || [];
-    document.getElementById('tasksList').innerHTML = tasks.length ? `<div class="tasks-card">${tasks.map(t =>
-      `<div class="task-row" onclick="const b=this.querySelector('.task-check');b.classList.add('checked');this.classList.add('done');markDone('${esc(t.id)}')">
-        <button type="button" class="task-check" aria-label="Completar tarea">
+    const tasksContainer = document.getElementById('tasksList');
+    tasksContainer.innerHTML = tasks.length ? `<div class="tasks-card">${tasks.map((t, idx) => {
+      const isPending = Boolean(PENDING_TASKS[t.id]);
+      return `<div class="task-row ${isPending ? 'done' : ''}" data-task-idx="${idx}">
+        <button type="button" class="task-check ${isPending ? 'checked' : ''}" aria-label="Completar tarea">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
         </button>
-        <div class="task-body">
+        <div class="task-body tap-row">
           <div class="task-title">${esc(t.titulo)}</div>
           <div class="sub">${esc(t.categoria)}${t.fechaLimite ? ' · ' + esc(t.fechaLimite) : ''}</div>
         </div>
-      </div>`
-    ).join('')}</div>` : '<div class="card sub">¡Todo cumplido! Sin tareas pendientes.</div>';
+      </div>`;
+    }).join('')}</div>` : '<div class="card sub">¡Todo cumplido! Sin tareas pendientes.</div>';
+
+    tasksContainer.querySelectorAll('.task-row').forEach(rowEl => {
+      const idx = Number(rowEl.dataset.taskIdx);
+      const t = tasks[idx];
+      const checkBtn = rowEl.querySelector('.task-check');
+      const bodyEl = rowEl.querySelector('.task-body');
+      if (PENDING_TASKS[t.id]) {
+        PENDING_TASKS[t.id].rowEl = rowEl;
+        PENDING_TASKS[t.id].checkBtn = checkBtn;
+      }
+      if (checkBtn) {
+        checkBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+        onSafeTap(checkBtn, (e) => {
+          e.stopPropagation();
+          scheduleTaskComplete(t, rowEl, checkBtn);
+        });
+      }
+      if (bodyEl) {
+        onSafeTap(bodyEl, () => openTaskSheet(t));
+      }
+    });
 
     const agenda = d.agenda || [];
-    document.getElementById('agendaList').innerHTML = agenda.length ? `<div class="timeline">${agenda.map((a, idx) => {
+    const agendaContainer = document.getElementById('agendaList');
+    agendaContainer.innerHTML = agenda.length ? `<div class="timeline">${agenda.map((a, idx) => {
       const pd = parseAgendaDate(a.fecha);
       const col = COLORS[a.color] || '#8AB4F8';
       return `<div class="tl-item">
@@ -1365,21 +1815,20 @@
           <div class="tl-day ${pd.compact ? 'compact' : ''}">${esc(pd.bottom)}</div>
         </div>
         <span class="tl-dot" style="background:${col}"></span>
-        <div class="tl-card">
+        <div class="tl-card tap-card" data-ev-idx="${idx}">
           <div class="tl-head">
             <div class="tl-title">${esc(a.titulo)}</div>
             ${a.isPast === true ? '<span class="tag past">Pasado</span>' : ''}
           </div>
           <div class="tl-time">${a.hora ? esc(a.hora) + ' hs' : esc(a.fecha)}</div>
-          <div class="tl-actions">
-            <button type="button" class="tl-btn" onclick="postponeAgenda(${idx},1)">+1 día</button>
-            <button type="button" class="tl-btn" onclick="postponeAgenda(${idx},7)">+1 sem</button>
-            <button type="button" class="tl-btn" onclick="deleteAgenda(${idx},false)">Borrar</button>
-            ${a.isRecurring === true ? `<button type="button" class="tl-btn danger" onclick="deleteAgenda(${idx},true)">Siempre</button>` : ''}
-          </div>
         </div>
       </div>`;
     }).join('')}</div>` : '<div class="card sub">Sin eventos próximos.</div>';
+
+    agendaContainer.querySelectorAll('.tl-card[data-ev-idx]').forEach(cardEl => {
+      const idx = Number(cardEl.dataset.evIdx);
+      onSafeTap(cardEl, () => openEventSheet(idx));
+    });
 
     const inv = d.inversiones, dl = inv.dolares || {}, p = inv.pulso || {};
     document.getElementById('dBlueMid').textContent = dl.blueMedio ? fmt(dl.blueMedio, 'ARS', true) : '—';
@@ -1392,9 +1841,19 @@
       ['CEDEARs', inv.totalCedears, '#72D39F'],
       ['Efectivo', inv.totalDinero, '#8AB4F8']
     ]);
-    document.getElementById('iolList').innerHTML = (inv.activos || []).map(a =>
-      `<div class="list-item row"><div><strong style="color:var(--text)">${esc(a.simbolo)}</strong> <span class="sub">(${a.cantidad})</span><div class="sub">${esc(a.descripcion)}</div></div><strong style="color:var(--text)">${fmt(a.valorizado, 'ARS', true)}</strong></div>`
-    ).join('') || '<div class="sub">Sin activos registrados.</div>';
+    const activos = inv.activos || [];
+    const iolContainer = document.getElementById('iolList');
+    iolContainer.innerHTML = activos.length ? activos.map((a, idx) =>
+      `<div class="list-item row tap-row" data-asset-idx="${idx}">
+        <div style="min-width:0;flex:1"><strong style="color:var(--text)">${esc(a.simbolo)}</strong> <span class="sub">(${a.cantidad})</span><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.descripcion)}</div></div>
+        <strong style="color:var(--text);white-space:nowrap">${fmt(a.valorizado, 'ARS', true)}</strong>
+      </div>`
+    ).join('') : '<div class="sub">Sin activos registrados.</div>';
+
+    iolContainer.querySelectorAll('.list-item[data-asset-idx]').forEach(rowEl => {
+      const idx = Number(rowEl.dataset.assetIdx);
+      onSafeTap(rowEl, () => openAssetSheet(activos[idx]));
+    });
 
     const pColor = p.color || 'amber';
     const pb = document.getElementById('pulsoBadge');
@@ -1407,16 +1866,29 @@
     document.getElementById('pulsoFecha').textContent = p.fecha ? 'Último chequeo: ' + p.fecha : '';
   }
 
+  function onMovSearch(val) {
+    MOV_QUERY = normText(val).trim();
+    SHOW_ALL_MOV = false;
+    renderMovements();
+  }
+
   function renderMovements() {
     if (!STATE) return;
     const all = STATE.gastos.movimientos || [];
-    const filtered = all.filter(r => MOV_FILTER === 'all' ? true : (MOV_FILTER === 'ingreso' ? r.esIngreso : !r.esIngreso));
+    const filtered = all.filter(r => {
+      const okType = MOV_FILTER === 'all' ? true : (MOV_FILTER === 'ingreso' ? r.esIngreso : !r.esIngreso);
+      if (!okType) return false;
+      if (!MOV_QUERY) return true;
+      const hay = normText((r.proveedor || '') + ' ' + (r.categoria || '') + ' ' + (r.observacion || ''));
+      return hay.includes(MOV_QUERY);
+    });
     const limit = SHOW_ALL_MOV ? filtered.length : 10;
     const visible = filtered.slice(0, limit);
     document.getElementById('movCountLbl').textContent = `${filtered.length} mov.`;
-    document.getElementById('recentList').innerHTML = visible.map(r => {
+    const listEl = document.getElementById('recentList');
+    listEl.innerHTML = visible.length ? visible.map((r, idx) => {
       const ico = getCatVisual(r.categoria, r.proveedor, r.esIngreso);
-      return `<div class="list-item row">
+      return `<div class="list-item row tap-row" data-mov-idx="${idx}">
         <div class="mov-left">
           <div class="cat-ico" style="background:${ico.bg};color:${ico.color}">
             <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${ico.svg}</svg>
@@ -1428,7 +1900,12 @@
         </div>
         <div class="mov-amt ${r.esIngreso ? 'amt-in' : ''}">${r.esIngreso ? '+' : '-'}${fmt(Math.abs(Number(r.importe || 0)), r.moneda)}</div>
       </div>`;
-    }).join('') || '<div class="sub" style="padding:10px 0">Sin movimientos en este filtro.</div>';
+    }).join('') : '<div class="sub" style="padding:10px 0">Sin movimientos en este filtro.</div>';
+
+    listEl.querySelectorAll('.list-item[data-mov-idx]').forEach(rowEl => {
+      const idx = Number(rowEl.dataset.movIdx);
+      onSafeTap(rowEl, () => openExpenseSheet(visible[idx]));
+    });
 
     const btn = document.getElementById('toggleMoreBtn');
     if (filtered.length > 10) {
@@ -1437,6 +1914,271 @@
     } else {
       btn.style.display = 'none';
     }
+  }
+
+  // --- v7.0 BOTTOM SHEETS ---
+  function openExpenseSheet(r) {
+    if (!r) return;
+    const tipoLbl = r.tipo || (r.esIngreso ? 'Ingreso / Reintegro' : 'Gasto');
+    const html = `
+      <div class="meta-pills">
+        ${r.fecha ? `<span class="meta-chip">${esc(r.fecha)}</span>` : ''}
+        <span class="meta-chip">${esc(tipoLbl)}</span>
+        ${r.moneda ? `<span class="meta-chip">${esc(r.moneda)}</span>` : ''}
+      </div>
+      ${r.driveUrl ? `<a class="drive-link" href="${esc(r.driveUrl)}" target="_blank" rel="noopener">Ver ticket en Drive ↗</a>` : ''}
+      <label class="field-lbl" for="edProv">Proveedor</label>
+      <input id="edProv" type="text" value="${esc(r.proveedor || '')}">
+      <div class="grid2">
+        <div>
+          <label class="field-lbl" for="edImp">Importe</label>
+          <input id="edImp" type="number" step="0.01" value="${r.importe != null ? esc(r.importe) : ''}">
+        </div>
+        <div>
+          <label class="field-lbl" for="edCat">Categoría</label>
+          <input id="edCat" type="text" value="${esc(r.categoria || '')}">
+        </div>
+      </div>
+      <label class="field-lbl" for="edObs">Observación / Notas por voz</label>
+      <textarea id="edObs" rows="3" placeholder="Sin observaciones...">${esc(r.observacion || '')}</textarea>
+      <button type="button" class="btn-full" id="btnSaveExp">Guardar cambios</button>
+      <button type="button" class="btn-danger-full" id="btnDelExp">Eliminar</button>
+    `;
+    openDetailSheet('Detalle de movimiento', r.medio || '', html, () => {
+      document.getElementById('btnSaveExp').onclick = () => saveExpenseEdit(r.id);
+      document.getElementById('btnDelExp').onclick = () => deleteExpenseItem(r.id);
+    });
+  }
+
+  async function saveExpenseEdit(id) {
+    const item = {
+      proveedor: document.getElementById('edProv').value.trim(),
+      importe: Number(document.getElementById('edImp').value),
+      categoria: document.getElementById('edCat').value.trim(),
+      observacion: document.getElementById('edObs').value.trim()
+    };
+    toast('Guardando cambios...');
+    try {
+      const res = await apiCall('updateExpense', { id, item });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo actualizar')); return; }
+      toast((res && res.message) || 'Movimiento actualizado ✓');
+      closeDetailSheet();
+      load(true);
+    } catch (e) { toast('Error: ' + e.message); }
+  }
+
+  async function deleteExpenseItem(id) {
+    if (!confirm('¿Eliminar este movimiento?')) return;
+    toast('Eliminando...');
+    try {
+      const res = await apiCall('deleteExpense', { id });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo eliminar')); return; }
+      toast((res && res.message) || 'Movimiento eliminado ✓');
+      closeDetailSheet();
+      load(true);
+    } catch (e) { toast('Error: ' + e.message); }
+  }
+
+  function openMailAlertSheet(a) {
+    if (!a) return;
+    const asunto = a.asunto || a.titulo || 'Sin asunto';
+    const remitente = a.remitente || a.sub || '';
+    const cuerpo = a.cuerpo || a.body || a.snippet || 'Sin contenido adicional.';
+    const html = `
+      <div class="meta-pills">
+        ${a.tag ? `<span class="tag ${esc(a.color || 'amber')}">${esc(a.tag)}</span>` : ''}
+        ${a.vto ? `<span class="due-pill">${esc(a.vto)}</span>` : ''}
+      </div>
+      <div class="mail-body-box">${esc(cuerpo)}</div>
+      <div class="sheet-btn-row">
+        <button type="button" class="btn-sec-full" id="btnOpenGmail">Abrir app de Gmail</button>
+        <button type="button" class="btn-full" id="btnMailSeen">Marcar visto</button>
+      </div>
+    `;
+    openDetailSheet(asunto, remitente, html, () => {
+      document.getElementById('btnOpenGmail').onclick = () => openGmailApp(asunto);
+      document.getElementById('btnMailSeen').onclick = () => {
+        closeDetailSheet();
+        markAlertDone(a.id, a.source);
+      };
+    });
+  }
+
+  function openGmailApp(asunto) {
+    copyText(asunto, 'Asunto copiado');
+    setTimeout(() => {
+      window.location.href = 'intent://#Intent;package=com.google.android.gm;scheme=googlegmail;end;';
+    }, 120);
+  }
+
+  function scheduleTaskComplete(t, rowEl, checkBtn) {
+    if (!t) return;
+    if (PENDING_TASKS[t.id]) {
+      undoPendingTask(t.id);
+      return;
+    }
+    checkBtn.classList.add('checked');
+    rowEl.classList.add('done');
+
+    const bar = document.getElementById('undoBar');
+    document.getElementById('undoMsg').textContent = 'Tarea completada';
+    bar.classList.add('open');
+
+    const timer = setTimeout(() => {
+      delete PENDING_TASKS[t.id];
+      if (!Object.keys(PENDING_TASKS).length) bar.classList.remove('open');
+      markDone(t.id);
+    }, 5000);
+
+    PENDING_TASKS[t.id] = { timer, rowEl, checkBtn };
+    document.getElementById('undoBtn').onclick = () => undoPendingTask(t.id);
+  }
+
+  function undoPendingTask(id) {
+    const entry = PENDING_TASKS[id];
+    if (!entry) return;
+    clearTimeout(entry.timer);
+    if (entry.checkBtn) entry.checkBtn.classList.remove('checked');
+    if (entry.rowEl) entry.rowEl.classList.remove('done');
+    delete PENDING_TASKS[id];
+    if (!Object.keys(PENDING_TASKS).length) {
+      document.getElementById('undoBar').classList.remove('open');
+    }
+    toast('Completado cancelado');
+  }
+
+  function openTaskSheet(t) {
+    if (!t) return;
+    const dateVal = t.fechaIso || (/^\d{4}-\d{2}-\d{2}$/.test(String(t.fechaLimite || '')) ? t.fechaLimite : '');
+    const html = `
+      <label class="field-lbl" for="edTaskTit">Título</label>
+      <input id="edTaskTit" type="text" value="${esc(t.titulo || '')}">
+      <label class="field-lbl" for="edTaskCat">Categoría</label>
+      <input id="edTaskCat" type="text" value="${esc(t.categoria || '')}">
+      <label class="field-lbl" for="edTaskDate">Fecha límite</label>
+      <input id="edTaskDate" type="date" value="${esc(dateVal)}">
+      <button type="button" class="btn-full" id="btnSaveTask">Guardar cambios</button>
+    `;
+    openDetailSheet('Editar tarea', '', html, () => {
+      document.getElementById('btnSaveTask').onclick = () => saveTaskEdit(t.id);
+    });
+  }
+
+  async function saveTaskEdit(id) {
+    const titulo = document.getElementById('edTaskTit').value.trim();
+    const categoria = document.getElementById('edTaskCat').value.trim();
+    const fechaLimite = document.getElementById('edTaskDate').value;
+    if (!titulo) { toast('Ingresá un título'); return; }
+    toast('Guardando tarea...');
+    try {
+      const res = await apiCall('updateTask', { id, titulo, categoria, fechaLimite });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo actualizar')); return; }
+      toast((res && res.message) || 'Tarea actualizada ✓');
+      closeDetailSheet();
+      load(true);
+    } catch (e) { toast('Error: ' + e.message); }
+  }
+
+  function openEventSheet(idx) {
+    const a = STATE && STATE.agenda ? STATE.agenda[idx] : null;
+    if (!a) return;
+    const dateVal = a.fechaIso || (/^\d{4}-\d{2}-\d{2}$/.test(String(a.fecha || '')) ? a.fecha : '');
+    const timeVal = extractTimeInput(a.hora);
+    const html = `
+      ${a.isPast === true ? '<div class="meta-pills"><span class="tag past">Pasado</span></div>' : ''}
+      ${a.ubicacion ? `<div class="info-box"><strong style="color:var(--text)">Ubicación:</strong> ${esc(a.ubicacion)}</div>` : ''}
+      ${a.descripcion ? `<div class="info-box"><strong style="color:var(--text)">Descripción:</strong>\n${esc(a.descripcion)}</div>` : ''}
+      <label class="field-lbl" for="edEvTit">Título</label>
+      <input id="edEvTit" type="text" value="${esc(a.titulo || '')}">
+      <div class="grid2">
+        <div>
+          <label class="field-lbl" for="edEvDate">Fecha</label>
+          <input id="edEvDate" type="date" value="${esc(dateVal)}">
+        </div>
+        <div>
+          <label class="field-lbl" for="edEvTime">Hora</label>
+          <input id="edEvTime" type="time" value="${esc(timeVal)}">
+        </div>
+      </div>
+      <button type="button" class="btn-full" id="btnSaveEv">Guardar</button>
+      <div class="divider"></div>
+      <div class="field-lbl" style="margin-bottom:8px">Acciones rápidas</div>
+      <div class="quick-actions">
+        <button type="button" class="tl-btn" id="btnEvP1">+1 día</button>
+        <button type="button" class="tl-btn" id="btnEvP7">+1 sem</button>
+        <button type="button" class="tl-btn" id="btnEvDel">Borrar</button>
+        ${a.isRecurring === true ? '<button type="button" class="tl-btn danger" id="btnEvDelAll">Borrar siempre</button>' : ''}
+      </div>
+    `;
+    openDetailSheet('Evento de Agenda', a.fecha ? (a.hora ? `${a.fecha} · ${a.hora} hs` : a.fecha) : '', html, () => {
+      document.getElementById('btnSaveEv').onclick = () => saveEventEdit(idx);
+      document.getElementById('btnEvP1').onclick = () => { closeDetailSheet(); postponeAgenda(idx, 1); };
+      document.getElementById('btnEvP7').onclick = () => { closeDetailSheet(); postponeAgenda(idx, 7); };
+      document.getElementById('btnEvDel').onclick = () => { closeDetailSheet(); deleteAgenda(idx, false); };
+      const delAll = document.getElementById('btnEvDelAll');
+      if (delAll) delAll.onclick = () => { closeDetailSheet(); deleteAgenda(idx, true); };
+    });
+  }
+
+  async function saveEventEdit(idx) {
+    const a = STATE && STATE.agenda ? STATE.agenda[idx] : null;
+    if (!a) return;
+    const titulo = document.getElementById('edEvTit').value.trim();
+    const fecha = document.getElementById('edEvDate').value;
+    const hora = document.getElementById('edEvTime').value;
+    if (!titulo) { toast('Ingresá un título'); return; }
+    toast('Guardando evento...');
+    try {
+      const res = await apiCall('updateEvent', { id: a.id, calId: a.calId, titulo, fecha, hora });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo actualizar')); return; }
+      toast((res && res.message) || 'Evento actualizado ✓');
+      closeDetailSheet();
+      load(true);
+    } catch (e) { toast('Error: ' + e.message); }
+  }
+
+  function openAssetSheet(a) {
+    if (!a) return;
+    const precio = a.precioActual != null ? a.precioActual : (a.precio != null ? a.precio : a.ultimoPrecio);
+    const ppc = a.ppc != null ? a.ppc : a.precioPromedio;
+    const rend = a.rendimiento != null ? a.rendimiento : (a.ganancia != null ? a.ganancia : a.rendimientoARS);
+    const rendPct = a.rendimientoPct != null ? a.rendimientoPct : a.variacionPct;
+    const obs = a.observacion != null ? a.observacion : (a.obs != null ? a.obs : a.nota);
+
+    let rendStr = '—', rendCls = '';
+    if (rend != null && rend !== '') {
+      if (typeof rend === 'number' || !isNaN(Number(rend))) {
+        const rn = Number(rend);
+        rendStr = (rn > 0 ? '+' : '') + fmt(rn, 'ARS');
+        rendCls = rn > 0 ? 'pos' : (rn < 0 ? 'neg' : '');
+      } else {
+        rendStr = String(rend);
+        if (/^-/.test(rendStr)) rendCls = 'neg';
+        else if (/^\+/.test(rendStr)) rendCls = 'pos';
+      }
+      if (rendPct != null && rendPct !== '') {
+        rendStr += ` (${rendPct}${String(rendPct).includes('%') ? '' : '%'})`;
+      }
+    } else if (rendPct != null && rendPct !== '') {
+      rendStr = `${rendPct}${String(rendPct).includes('%') ? '' : '%'}`;
+    }
+
+    const fmtMaybe = v => (v != null && v !== '' && !isNaN(Number(v))) ? fmt(v, 'ARS') : (v || '—');
+    const html = `
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-k">Cantidad</div><div class="stat-v">${a.cantidad != null ? esc(a.cantidad) : '—'}</div></div>
+        <div class="stat-box"><div class="stat-k">Valorizado</div><div class="stat-v">${fmtMaybe(a.valorizado)}</div></div>
+        <div class="stat-box"><div class="stat-k">Precio actual</div><div class="stat-v">${fmtMaybe(precio)}</div></div>
+        <div class="stat-box"><div class="stat-k">PPC</div><div class="stat-v">${fmtMaybe(ppc)}</div></div>
+      </div>
+      <div class="stat-box" style="margin-bottom:12px">
+        <div class="stat-k">Rendimiento</div>
+        <div class="stat-v ${rendCls}" style="font-size:16px">${esc(rendStr)}</div>
+      </div>
+      <div class="field-lbl">Observación</div>
+      <div class="info-box" style="margin-bottom:0">${obs ? esc(obs) : '<span style="color:var(--muted)">Sin observaciones.</span>'}</div>
+    `;
+    openDetailSheet(a.simbolo || 'Activo', a.descripcion || '', html);
   }
 
   function setMovFilter(f, btn) {
@@ -1495,7 +2237,7 @@
 
   async function saveManualTask() {
     const inp = document.getElementById('newTaskTxt');
-    if (!inp.value.trim()) return;
+    if (!inp || !inp.value.trim()) return;
     toast('Guardando...');
     try { await apiCall('addTaskManual', { titulo: inp.value.trim(), categoria: 'Personal', fechaLimite: '' }); inp.value = ''; toast('Tarea guardada ✓'); load(true); }
     catch (e) { toast('Error: ' + e.message); }
