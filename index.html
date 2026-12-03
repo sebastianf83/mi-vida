@@ -1195,6 +1195,63 @@
     margin-top: 3px;
   }
   .neg { color: var(--red); }
+
+  /* v7.1 ADDITIONS */
+  .comp-card {
+    padding: 12px 15px;
+  }
+  .comp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .comp-pill.up {
+    background: var(--red-soft);
+    color: #F5A3AA;
+    border: 1px solid rgba(224, 108, 117, 0.28);
+  }
+  .comp-pill.down {
+    background: var(--green-soft);
+    color: #9CE3BC;
+    border: 1px solid rgba(114, 211, 159, 0.28);
+  }
+  .comp-pill.flat {
+    background: var(--bg-elev);
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+  }
+  .pend-block { margin-bottom: 16px; }
+  .pend-block:last-child { margin-bottom: 0; }
+  .btn-green-full {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    border: none;
+    background: var(--green);
+    color: #091710;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(114, 211, 159, 0.25);
+  }
+  .btn-green-full:active { filter: brightness(0.92); }
+  .ro-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
 </style>
 </head>
 <body>
@@ -1262,6 +1319,7 @@
         <div id="donutLegend" class="legend"></div>
       </div>
     </div>
+    <div id="compCard" class="card comp-card" style="display:none"></div>
     <div class="card">
       <div class="row">
         <div class="kpi-label" style="color:var(--text-soft);font-weight:600">Movimientos del mes</div>
@@ -1283,26 +1341,9 @@
     </div>
   </section>
 
-  <!-- 2. PENDIENTES -->
+  <!-- 2. PENDIENTES (UNIFICADO) -->
   <section id="tab-pendientes" class="tab">
-    <div class="seg-wrap">
-      <button id="segBtnAlertas" class="seg-btn active" onclick="switchSubPend('alertas')">
-        <span>Alertas</span><span id="segAlertCnt" class="seg-cnt">0</span>
-      </button>
-      <button id="segBtnTareas" class="seg-btn" onclick="switchSubPend('tareas')">
-        <span>Tareas</span><span id="segTaskCnt" class="seg-cnt">0</span>
-      </button>
-    </div>
-
-    <div id="sub-alertas" class="sub-panel active">
-      <div class="sec-title">Alertas y Mails</div>
-      <div id="alertsList"></div>
-    </div>
-
-    <div id="sub-tareas" class="sub-panel">
-      <div class="sec-title">Mis Tareas</div>
-      <div id="tasksList"></div>
-    </div>
+    <div id="pendUnified"></div>
   </section>
 
   <!-- 3. AGENDA -->
@@ -1441,7 +1482,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbxISJfnmVrlOx_LItK4LHeBY05XOQS3_fEkc8nn10f6QWpbiCZvYFmn2gYcRboR-CE/exec';
-  let STATE = null, LAST_PHOTO = null, MOV_FILTER = 'all', MOV_QUERY = '', SHOW_ALL_MOV = false, SUB_INIT = false, CURRENT_MES = '', REC = null, LISTENING = false;
+  let STATE = null, LAST_PHOTO = null, MOV_FILTER = 'all', MOV_QUERY = '', SHOW_ALL_MOV = false, CURRENT_MES = '', REC = null, LISTENING = false;
   let DETAIL_OPENED_AT = 0;
   const PENDING_TASKS = {};
   const COLORS = { '3':'#C5A3E6','6':'#F0B984','7':'#8AB4F8','8':'#8490A3','9':'#818CF8','10':'#72D39F','11':'#E06C75' };
@@ -1676,12 +1717,6 @@
     load(false, m);
   }
 
-  function isGmailAlert(a) {
-    if (!a) return false;
-    const src = String(a.source || a.tipo || a.type || '').toLowerCase();
-    return src === 'gmail' || Boolean(a.cuerpo);
-  }
-
   function render(d) {
     STATE = d;
     if (d.gastos && d.gastos.mes) CURRENT_MES = d.gastos.mes;
@@ -1708,82 +1743,136 @@
       ['Transferencias', d.gastos.byType.Transferencias, '#C5A3E6'],
       ['Otros', d.gastos.byType.Otros, '#788496']
     ]);
+
+    const compEl = document.getElementById('compCard');
+    const comp = d.gastos && d.gastos.comparativa ? d.gastos.comparativa : null;
+    if (comp) {
+      const prevLbl = /^\d{4}-\d{2}$/.test(String(comp.prevMes || '')) ? fmtMesLbl(comp.prevMes) : (comp.prevMes || 'mes anterior');
+      const diffRaw = comp.diffARS != null ? comp.diffARS : (comp.diff != null ? comp.diff : (comp.variacionARS != null ? comp.variacionARS : comp.deltaARS));
+      const pctRaw = comp.diffPct != null ? comp.diffPct : (comp.pct != null ? comp.pct : (comp.variacionPct != null ? comp.variacionPct : comp.porcentaje));
+      const diffNum = Number(diffRaw || 0);
+      const pctNum = Number(pctRaw || 0);
+      const dir = diffNum > 0 ? 'up' : (diffNum < 0 ? 'down' : 'flat');
+      const sign = diffNum > 0 ? '+' : (diffNum < 0 ? '-' : '');
+      const pctSign = pctNum > 0 ? '+' : '';
+      const diffTxt = diffRaw != null ? `${sign}${fmt(Math.abs(diffNum), 'ARS', true)}` : '';
+      const pctTxt = pctRaw != null ? `${pctSign}${typeof pctRaw === 'number' ? Math.round(pctRaw) : pctRaw}${String(pctRaw).includes('%') ? '' : '%'}` : '';
+      let topTxt = '';
+      if (comp.topSuba) {
+        if (typeof comp.topSuba === 'string') {
+          topTxt = comp.topSuba;
+        } else if (typeof comp.topSuba === 'object') {
+          const tName = comp.topSuba.rubro || comp.topSuba.categoria || comp.topSuba.nombre || '';
+          const tDiff = comp.topSuba.diffARS != null ? comp.topSuba.diffARS : (comp.topSuba.diff != null ? comp.topSuba.diff : comp.topSuba.monto);
+          const tPct = comp.topSuba.diffPct != null ? comp.topSuba.diffPct : comp.topSuba.pct;
+          const extras = [];
+          if (tDiff != null) extras.push(`+${fmt(Math.abs(Number(tDiff)), 'ARS', true)}`);
+          if (tPct != null) extras.push(`+${tPct}${String(tPct).includes('%') ? '' : '%'}`);
+          topTxt = tName + (extras.length ? ` (${extras.join(' · ')})` : '');
+        }
+      }
+      compEl.innerHTML = `
+        <div class="row">
+          <div style="min-width:0;flex:1">
+            <div class="kpi-label" style="color:var(--text-soft);font-weight:600">Comparativa vs ${esc(prevLbl)}</div>
+            ${topTxt ? `<div class="sub" style="margin-top:3px">Mayor suba: <strong style="color:var(--text)">${esc(topTxt)}</strong></div>` : ''}
+          </div>
+          <div class="comp-pill ${dir}">${esc(diffTxt)}${diffTxt && pctTxt ? ' · ' : ''}${esc(pctTxt)}</div>
+        </div>`;
+      compEl.style.display = 'block';
+    } else {
+      compEl.style.display = 'none';
+      compEl.innerHTML = '';
+    }
+
     renderMovements();
 
     const alertas = d.alertas || [];
+    const sheetAlerts = alertas.filter(a => String(a.source || '').toLowerCase() !== 'gmail');
+    const gmailAlerts = alertas.filter(a => String(a.source || '').toLowerCase() === 'gmail');
+    const tasks = d.pendientes || [];
+
     const badge = document.getElementById('alertBadge');
     badge.textContent = alertas.length;
     badge.style.display = alertas.length ? 'grid' : 'none';
-    const segACnt = document.getElementById('segAlertCnt');
-    segACnt.textContent = alertas.length;
-    segACnt.classList.toggle('hot', alertas.length > 0);
-    document.getElementById('segTaskCnt').textContent = (d.pendientes || []).length;
-
-    if (!SUB_INIT) {
-      SUB_INIT = true;
-      switchSubPend(alertas.length > 0 ? 'alertas' : 'tareas');
-    }
 
     const waSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg>';
-    const mailSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
     const okSvg = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
 
-    const alertsContainer = document.getElementById('alertsList');
-    alertsContainer.innerHTML = alertas.length ? alertas.map((a, idx) => {
-      const gm = isGmailAlert(a);
-      let leftBtn = '';
-      if (a.waMsg) leftBtn = `<button type="button" class="btn-sm soft-green" data-act="wa" data-idx="${idx}">${waSvg}<span>WhatsApp</span></button>`;
-      else if (gm) leftBtn = `<button type="button" class="btn-sm" data-act="read" data-idx="${idx}">${mailSvg}<span>Leer mail</span></button>`;
-      else if (a.mailUrl) leftBtn = `<a class="btn-sm" href="${esc(a.mailUrl)}" target="_blank" rel="noopener">${mailSvg}<span>Gmail</span></a>`;
-      const doneLbl = a.color === 'amber' ? 'Visto' : 'Resuelto';
-      const doneCls = a.color === 'amber' ? '' : 'primary';
-      return `<div class="alert-card ${a.color} ${gm ? 'tap-mail' : ''}" data-alert-idx="${idx}">
-        <div class="alert-meta"><span class="tag ${a.color}">${esc(a.tag)}</span>${a.vto ? `<span class="due-pill">${esc(a.vto)}</span>` : ''}</div>
-        <div class="alert-title">${esc(a.titulo)}</div>
-        ${a.sub ? `<div class="alert-sub">${esc(a.sub)}</div>` : ''}
-        <div class="alert-actions">
-          ${leftBtn}
-          <button type="button" class="btn-sm ${doneCls}" data-act="done" data-idx="${idx}">${okSvg}<span>${doneLbl}</span></button>
-        </div>
-      </div>`;
-    }).join('') : '<div class="card sub">¡Todo al día! Sin alertas ni mails urgentes.</div>';
+    const pendEl = document.getElementById('pendUnified');
+    const blocks = [];
 
-    alertsContainer.querySelectorAll('.alert-card').forEach(cardEl => {
-      const idx = Number(cardEl.dataset.alertIdx);
-      const a = alertas[idx];
-      if (isGmailAlert(a)) {
-        onSafeTap(cardEl, (e) => {
-          if (e.target && e.target.closest('button, a')) return;
-          openMailAlertSheet(a);
-        });
-      }
-      cardEl.querySelectorAll('button[data-act]').forEach(btn => {
-        onSafeTap(btn, (e) => {
-          e.stopPropagation();
-          const act = btn.dataset.act;
-          if (act === 'wa') copyWhatsApp(idx);
-          else if (act === 'read') openMailAlertSheet(a);
-          else if (act === 'done') markAlertDone(a.id, a.source);
-        });
+    if (sheetAlerts.length) {
+      blocks.push(`<div class="pend-block">
+        <div class="sec-title">Alertas y Vencimientos (${sheetAlerts.length})</div>
+        ${sheetAlerts.map((a, idx) => {
+          const colCls = a.color === 'red' ? 'red' : 'amber';
+          const waBtn = a.waMsg ? `<button type="button" class="btn-sm soft-green" data-sheet-act="wa" data-sheet-idx="${idx}">${waSvg}<span>WhatsApp</span></button>` : '';
+          const doneLbl = colCls === 'amber' ? 'Visto' : 'Resuelto';
+          const doneCls = colCls === 'amber' ? '' : 'primary';
+          return `<div class="alert-card ${colCls}" data-sheet-card="${idx}">
+            <div class="alert-meta"><span class="tag ${colCls}">${esc(a.tag || 'Vencimiento')}</span>${a.vto ? `<span class="due-pill">${esc(a.vto)}</span>` : ''}</div>
+            <div class="alert-title">${esc(a.titulo)}</div>
+            ${a.sub ? `<div class="alert-sub">${esc(a.sub)}</div>` : ''}
+            <div class="alert-actions">
+              ${waBtn}
+              <button type="button" class="btn-sm ${doneCls}" data-sheet-act="done" data-sheet-idx="${idx}">${okSvg}<span>${doneLbl}</span></button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`);
+    }
+
+    if (gmailAlerts.length) {
+      blocks.push(`<div class="pend-block">
+        <div class="sec-title">Mails por responder (${gmailAlerts.length})</div>
+        ${gmailAlerts.map((a, idx) => `
+          <div class="alert-card blue tap-mail" data-gmail-idx="${idx}">
+            <div class="alert-meta"><span class="tag blue">${esc(a.tag || 'Mail')}</span>${a.vto ? `<span class="due-pill">${esc(a.vto)}</span>` : ''}</div>
+            <div class="alert-title">${esc(a.asunto || a.titulo)}</div>
+            ${(a.remitente || a.sub) ? `<div class="alert-sub">${esc(a.remitente || a.sub)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>`);
+    }
+
+    if (tasks.length) {
+      blocks.push(`<div class="pend-block">
+        <div class="sec-title">Tareas pendientes (${tasks.length})</div>
+        <div class="tasks-card">${tasks.map((t, idx) => {
+          const isPending = Boolean(PENDING_TASKS[t.id]);
+          return `<div class="task-row ${isPending ? 'done' : ''}" data-task-idx="${idx}">
+            <button type="button" class="task-check ${isPending ? 'checked' : ''}" aria-label="Completar tarea">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <div class="task-body tap-row">
+              <div class="task-title">${esc(t.titulo)}</div>
+              <div class="sub">${esc(t.categoria)}${t.fechaLimite ? ' · ' + esc(t.fechaLimite) : ''}</div>
+            </div>
+          </div>`;
+        }).join('')}</div>
+      </div>`);
+    }
+
+    pendEl.innerHTML = blocks.length ? blocks.join('') : '<div class="card sub">¡Todo al día! Sin alertas, mails ni tareas pendientes.</div>';
+
+    pendEl.querySelectorAll('button[data-sheet-act]').forEach(btn => {
+      const idx = Number(btn.dataset.sheetIdx);
+      const a = sheetAlerts[idx];
+      onSafeTap(btn, (e) => {
+        e.stopPropagation();
+        if (btn.dataset.sheetAct === 'wa') copyText(a.waMsg, 'Mensaje copiado para WhatsApp ✓');
+        else if (btn.dataset.sheetAct === 'done') markAlertDone(a.id, a.source);
       });
     });
 
-    const tasks = d.pendientes || [];
-    const tasksContainer = document.getElementById('tasksList');
-    tasksContainer.innerHTML = tasks.length ? `<div class="tasks-card">${tasks.map((t, idx) => {
-      const isPending = Boolean(PENDING_TASKS[t.id]);
-      return `<div class="task-row ${isPending ? 'done' : ''}" data-task-idx="${idx}">
-        <button type="button" class="task-check ${isPending ? 'checked' : ''}" aria-label="Completar tarea">
-          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-        <div class="task-body tap-row">
-          <div class="task-title">${esc(t.titulo)}</div>
-          <div class="sub">${esc(t.categoria)}${t.fechaLimite ? ' · ' + esc(t.fechaLimite) : ''}</div>
-        </div>
-      </div>`;
-    }).join('')}</div>` : '<div class="card sub">¡Todo cumplido! Sin tareas pendientes.</div>';
+    pendEl.querySelectorAll('.alert-card[data-gmail-idx]').forEach(cardEl => {
+      const idx = Number(cardEl.dataset.gmailIdx);
+      const a = gmailAlerts[idx];
+      onSafeTap(cardEl, () => openMailAlertSheet(a));
+    });
 
-    tasksContainer.querySelectorAll('.task-row').forEach(rowEl => {
+    pendEl.querySelectorAll('.task-row[data-task-idx]').forEach(rowEl => {
       const idx = Number(rowEl.dataset.taskIdx);
       const t = tasks[idx];
       const checkBtn = rowEl.querySelector('.task-check');
@@ -1818,7 +1907,7 @@
         <div class="tl-card tap-card" data-ev-idx="${idx}">
           <div class="tl-head">
             <div class="tl-title">${esc(a.titulo)}</div>
-            ${a.isPast === true ? '<span class="tag past">Pasado</span>' : ''}
+            ${a.sinConfirmar === true ? '<span class="tag amber" style="flex-shrink:0">Sin confirmar</span>' : ''}
           </div>
           <div class="tl-time">${a.hora ? esc(a.hora) + ' hs' : esc(a.fecha)}</div>
         </div>
@@ -1916,17 +2005,40 @@
     }
   }
 
-  // --- v7.0 BOTTOM SHEETS ---
+  // --- v7.1 BOTTOM SHEETS ---
   function openExpenseSheet(r) {
     if (!r) return;
     const tipoLbl = r.tipo || (r.esIngreso ? 'Ingreso / Reintegro' : 'Gasto');
-    const html = `
+    const isSantander = String(r.source || '').toLowerCase() === 'santander';
+    const metaHtml = `
       <div class="meta-pills">
         ${r.fecha ? `<span class="meta-chip">${esc(r.fecha)}</span>` : ''}
         <span class="meta-chip">${esc(tipoLbl)}</span>
         ${r.moneda ? `<span class="meta-chip">${esc(r.moneda)}</span>` : ''}
       </div>
       ${r.driveUrl ? `<a class="drive-link" href="${esc(r.driveUrl)}" target="_blank" rel="noopener">Ver ticket en Drive ↗</a>` : ''}
+    `;
+
+    if (isSantander) {
+      const html = `
+        ${metaHtml}
+        <div class="ro-badge">Histórico Santander · Solo lectura</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-k">Proveedor</div><div class="stat-v" style="font-size:14px">${esc(r.proveedor || '—')}</div></div>
+          <div class="stat-box"><div class="stat-k">Importe</div><div class="stat-v ${r.esIngreso ? 'pos' : ''}">${r.esIngreso ? '+' : '-'}${fmt(Math.abs(Number(r.importe || 0)), r.moneda)}</div></div>
+        </div>
+        <div class="stat-box" style="margin-bottom:12px">
+          <div class="stat-k">Categoría</div>
+          <div class="stat-v" style="font-size:14px">${esc(r.categoria || '—')}</div>
+        </div>
+        ${r.observacion ? `<div class="field-lbl">Observación</div><div class="info-box" style="margin-bottom:0">${esc(r.observacion)}</div>` : ''}
+      `;
+      openDetailSheet('Detalle de movimiento', r.medio || 'Santander', html);
+      return;
+    }
+
+    const html = `
+      ${metaHtml}
       <label class="field-lbl" for="edProv">Proveedor</label>
       <input id="edProv" type="text" value="${esc(r.proveedor || '')}">
       <div class="grid2">
@@ -1941,7 +2053,7 @@
       </div>
       <label class="field-lbl" for="edObs">Observación / Notas por voz</label>
       <textarea id="edObs" rows="3" placeholder="Sin observaciones...">${esc(r.observacion || '')}</textarea>
-      <button type="button" class="btn-full" id="btnSaveExp">Guardar cambios</button>
+      <button type="button" class="btn-full" id="btnSaveExp">Guardar</button>
       <button type="button" class="btn-danger-full" id="btnDelExp">Eliminar</button>
     `;
     openDetailSheet('Detalle de movimiento', r.medio || '', html, () => {
@@ -1986,17 +2098,17 @@
     const cuerpo = a.cuerpo || a.body || a.snippet || 'Sin contenido adicional.';
     const html = `
       <div class="meta-pills">
-        ${a.tag ? `<span class="tag ${esc(a.color || 'amber')}">${esc(a.tag)}</span>` : ''}
+        <span class="tag blue">${esc(a.tag || 'Mail')}</span>
         ${a.vto ? `<span class="due-pill">${esc(a.vto)}</span>` : ''}
       </div>
       <div class="mail-body-box">${esc(cuerpo)}</div>
-      <div class="sheet-btn-row">
-        <button type="button" class="btn-sec-full" id="btnOpenGmail">Abrir app de Gmail</button>
-        <button type="button" class="btn-full" id="btnMailSeen">Marcar visto</button>
-      </div>
+      <label class="field-lbl" for="mailReplyTxt">Respuesta rápida</label>
+      <textarea id="mailReplyTxt" rows="3" placeholder="Escribí tu respuesta..."></textarea>
+      <button type="button" class="btn-full" id="btnSendReply">Enviar respuesta</button>
+      <button type="button" class="btn-sec-full" style="margin-top:8px" id="btnMailSeen">Marcar visto</button>
     `;
     openDetailSheet(asunto, remitente, html, () => {
-      document.getElementById('btnOpenGmail').onclick = () => openGmailApp(asunto);
+      document.getElementById('btnSendReply').onclick = () => sendMailReply(a.threadId, a.id, a.source);
       document.getElementById('btnMailSeen').onclick = () => {
         closeDetailSheet();
         markAlertDone(a.id, a.source);
@@ -2004,11 +2116,18 @@
     });
   }
 
-  function openGmailApp(asunto) {
-    copyText(asunto, 'Asunto copiado');
-    setTimeout(() => {
-      window.location.href = 'intent://#Intent;package=com.google.android.gm;scheme=googlegmail;end;';
-    }, 120);
+  async function sendMailReply(threadId) {
+    const inp = document.getElementById('mailReplyTxt');
+    const replyText = inp ? inp.value.trim() : '';
+    if (!replyText) { toast('Escribí una respuesta primero'); return; }
+    toast('Enviando respuesta...');
+    try {
+      const res = await apiCall('replyMail', { threadId, replyText });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo enviar')); return; }
+      toast((res && res.message) || 'Respuesta enviada ✓');
+      closeDetailSheet();
+      load(true);
+    } catch (e) { toast('Error: ' + e.message); }
   }
 
   function scheduleTaskComplete(t, rowEl, checkBtn) {
@@ -2085,7 +2204,8 @@
     const dateVal = a.fechaIso || (/^\d{4}-\d{2}-\d{2}$/.test(String(a.fecha || '')) ? a.fecha : '');
     const timeVal = extractTimeInput(a.hora);
     const html = `
-      ${a.isPast === true ? '<div class="meta-pills"><span class="tag past">Pasado</span></div>' : ''}
+      ${a.sinConfirmar === true ? '<div class="meta-pills"><span class="tag amber">Sin confirmar</span></div>' : ''}
+      <button type="button" class="btn-green-full" id="btnEvComplete">Cumplido ✓</button>
       ${a.ubicacion ? `<div class="info-box"><strong style="color:var(--text)">Ubicación:</strong> ${esc(a.ubicacion)}</div>` : ''}
       ${a.descripcion ? `<div class="info-box"><strong style="color:var(--text)">Descripción:</strong>\n${esc(a.descripcion)}</div>` : ''}
       <label class="field-lbl" for="edEvTit">Título</label>
@@ -2111,6 +2231,7 @@
       </div>
     `;
     openDetailSheet('Evento de Agenda', a.fecha ? (a.hora ? `${a.fecha} · ${a.hora} hs` : a.fecha) : '', html, () => {
+      document.getElementById('btnEvComplete').onclick = () => completeAgendaEvent(idx);
       document.getElementById('btnSaveEv').onclick = () => saveEventEdit(idx);
       document.getElementById('btnEvP1').onclick = () => { closeDetailSheet(); postponeAgenda(idx, 1); };
       document.getElementById('btnEvP7').onclick = () => { closeDetailSheet(); postponeAgenda(idx, 7); };
@@ -2118,6 +2239,19 @@
       const delAll = document.getElementById('btnEvDelAll');
       if (delAll) delAll.onclick = () => { closeDetailSheet(); deleteAgenda(idx, true); };
     });
+  }
+
+  async function completeAgendaEvent(idx) {
+    const a = STATE && STATE.agenda ? STATE.agenda[idx] : null;
+    if (!a) return;
+    toast('Marcando evento cumplido...');
+    try {
+      const res = await apiCall('completeEvent', { id: a.id, calId: a.calId });
+      if (res && res.ok === false) { toast('Error: ' + (res.error || 'No se pudo completar')); return; }
+      toast((res && res.message) || 'Evento cumplido ✓');
+      closeDetailSheet();
+      load(true);
+    } catch (e) { toast('Error: ' + e.message); }
   }
 
   async function saveEventEdit(idx) {
@@ -2188,13 +2322,6 @@
     renderMovements();
   }
   function toggleShowAllMov() { SHOW_ALL_MOV = !SHOW_ALL_MOV; renderMovements(); }
-
-  function switchSubPend(sub) {
-    document.getElementById('segBtnAlertas').classList.toggle('active', sub === 'alertas');
-    document.getElementById('segBtnTareas').classList.toggle('active', sub === 'tareas');
-    document.getElementById('sub-alertas').classList.toggle('active', sub === 'alertas');
-    document.getElementById('sub-tareas').classList.toggle('active', sub === 'tareas');
-  }
 
   function renderDonut(svgId, legendId, rawEntries) {
     const entries = rawEntries.filter(e => e[1] > 0);
